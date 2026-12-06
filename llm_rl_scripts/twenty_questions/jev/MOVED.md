@@ -1,8 +1,9 @@
 # Moved: this work now lives in `meadowlark-bradsher/elimination`
 
 The 20Q elimination work in this directory moved, with its history, to the private repo
-**`meadowlark-bradsher/elimination`** (package `elimination.twentyq`; the Jev client is
-`elimination.clients.jev`). Its framing there is general elimination: question choice by
+**`meadowlark-bradsher/elimination`**: the domain-neutral core is `elimination.core`, the 20Q
+domain `elimination.twentyq`, the Jev client `elimination.clients.jev`, and the registered studies
+`studies/<group>/`. Its framing there is general elimination: question choice by
 expected information gain, hard elimination behind the P0a gate, a Pitman-Yor novelty
 detector, and escalation to an expert.
 
