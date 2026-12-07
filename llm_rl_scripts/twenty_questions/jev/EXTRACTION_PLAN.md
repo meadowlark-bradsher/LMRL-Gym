@@ -4,10 +4,13 @@
 your recommended options for D1–D6". The name `meadowlark-bradsher/elimination` was checked and is free.
 **Phase 0 DONE (2026-11-21):** archive tag `twentyq-archive-20261121` pushed and hashes recorded (see
 the Phase 0 record in §5). `twenty_questions/jev/` is frozen to new studies from that tag on.
-**Phase 1 IN REVIEW (2026-11-21):** private repo `meadowlark-bradsher/elimination` created with the filtered
+**Phase 1 DONE (2026-11-21):** private repo `meadowlark-bradsher/elimination` created with the filtered
 history cut from the tag (120 commits; `EXTRACTION_PLAN.md` filtered out too, because it quotes the
 LMRL-Gym copyright line); the standalone commit is `meadowlark-bradsher/elimination#1`, with G1–G4
-passing. See `MOVED.md`. The new repo's own license is **deferred** (user, 2026-11-20:
+passing, merged 2026-11-21. See `MOVED.md`.
+**Phase 2 DONE (2026-12-05):** the core lifts and the studies move are merged
+(`meadowlark-bradsher/elimination#2`–`#7`). **D4 DECIDED (2026-12-06):** keep the engine's own
+hard-elimination path; CMBS comes in later as a recorder (§5, Phase 2). The new repo's own license is **deferred** (user, 2026-11-20:
 "lets leave the license out for now"). The repo starts private with no LICENSE file, and one is added
 before it is shared or made public.
 
@@ -187,6 +190,28 @@ their LMRL-Gym tags.
 Then make the CMBS choice that D4 deferred (the jev reducer or CMBS's `MaskMeetTombstoneReducer`).
 Make it with the roadmap's O8 (bitmask or graph) and cmbs ADR-001 in view.
 
+**D4 decided (2026-12-06): keep the engine's own hard-elimination path; CMBS comes in later as a
+recorder.** User, 2026-12-06: "Keep, CMBS records later". The reasons:
+
+- The reducer named above, `MaskMeetTombstoneReducer`, only eliminates, so it can't run P0a. The CMBS
+  reducer that can is `ReinstatingMaskReducer` (CMBS 0.2.0): one `probe_result` per answer,
+  `reinstate(probe_id=<the one killer>, hypotheses=[h])` for P0a's reinstate, and `max_reinstates`
+  for its budget K. Which hypothesis to reinstate, when, and the last-turn guard are policy and stay
+  in the engine either way.
+- CMBS holds no probabilities and is closed-world (`admit` is deferred). It could replace only the
+  survivor sets of the four hard backends (`hard`, `tombstone`, `modeswitch`, `modeswitch_guard`).
+  The soft posterior, the catch-all's mass and the growing known pool stay in the engine.
+- Switching would mean Python 3.10 or later (the repo is pinned to 3.9 so results regenerate byte
+  for byte) and a hash on every append at stress-test scale, whose cost is unmeasured.
+- O8 doesn't separate the two: both are the bitmask form, and CMBS lists arc-consistent constraint
+  graphs under what it will not do. A graph form would come in as a new backend behind
+  `core/backends`' interface, which this choice leaves as it is.
+- CMBS's value here is the audit trail (append-only, replayable, hashed), which matters once real
+  incidents and experts are in the loop: the roadmap's O4. So when O4's loop is built, an optional
+  P0a variant copies each strike and reinstate into a CMBS `Session` (`ReinstatingMaskReducer`,
+  `max_reinstates=K`). Its gate: the session's survivors equal P0a's live set at every step of
+  replayed committed games. Registered results don't change.
+
 ### Phase 3: a default domain with no LMRL ancestry (optional; the only expensive phase)
 
 Needed only if you want the new repo to run end to end without an LMRL-Gym checkout, for example once it
@@ -225,7 +250,8 @@ These come from the integrator, the session titled `FLYW integrator (sre-flywhee
 - **Before the tag:** the FLYW-7 remediation rule goes into `PRODUCTION_RECOMMENDATIONS.md` (Phase 0
   step 2). The FLYW-2 prereg session, which owns FLYW-7's finding, writes it and reports when it merges.
   E1 doesn't edit that file.
-- **D4:** the CMBS choice is made in Phase 2 with O8 and cmbs ADR-001 in view.
+- **D4:** the CMBS choice is made in Phase 2 with O8 and cmbs ADR-001 in view. Decided 2026-12-06
+  (§5, Phase 2): keep the engine's path; CMBS as an O4 recorder.
 - **Phase 1 step 6:** the sre-flywheel README row goes through the integrator.
 - **§6** (item-list provenance in 20q-env and belief-trajectory) is listed under E1 as unassigned.
 - **Decision rights** (ROADMAP "Roles and decision rights"): merging PRs and anything outside the repos in
